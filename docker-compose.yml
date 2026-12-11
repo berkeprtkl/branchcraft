@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: branchcraft-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: branchcraft
+      POSTGRES_USER: branchcraft_user
+      POSTGRES_PASSWORD: branchcraft_dev_password
+    ports:
+      # Host 5433 -> konteyner 5432 (yerel PostgreSQL kurulumuyla çakışmayı önler)
+      - "5433:5432"
+    volumes:
+      - branchcraft_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U branchcraft_user -d branchcraft"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  branchcraft_pgdata:
